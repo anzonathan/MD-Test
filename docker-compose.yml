@@ -1,0 +1,21 @@
+services:
+  render:
+    image: pandoc/core:latest
+    entrypoint: ["sh", "-c", "pandoc /data/README.md -s --metadata title='CLEAR' -o /out/index.html"]
+    volumes:
+      - ./docs:/data:ro
+      - site:/out
+
+  web:
+    image: nginx:alpine
+    depends_on:
+      render:
+        condition: service_completed_successfully
+    ports:
+      - "8080:80"
+    volumes:
+      - site:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+volumes:
+  site:
